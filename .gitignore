@@ -1,0 +1,11 @@
+# KiCad transient/editor state
+*.kicad_sch.lck
+*.kicad_prl
+_autosave-*
+\#auto_saved_files\#
+fp-info-cache
+*-backups/
+
+# Editor/tooling
+.claude/settings.local.json
+*.swp

@@ -1,0 +1,192 @@
+esphome:
+  name: "chicken-coop"
+  friendly_name: Chicken Coop
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "REPLACE_WITH_BASE64_ENCRYPTION_KEY="
+
+ota:
+  - platform: esphome
+    password: "REPLACE_WITH_OTA_PASSWORD"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Chicken Coop Fallback Hotspot"
+    password: "REPLACE_WITH_AP_PASSWORD"
+
+captive_portal:
+
+one_wire:
+  - platform: gpio
+    pin: 4
+
+sensor:
+  - platform: dallas_temp
+    name: "Water Tank Temperature"
+    update_interval: 60s
+    icon: "mdi:thermometer-water"
+
+  - platform: adc
+    pin: 35
+    id: water_tank_level_distance_raw
+    name: "Water Tank Level Raw"
+    disabled_by_default: true
+    unit_of_measurement: "V"
+    icon: "mdi:sine-wave"
+    update_interval: 10s
+
+  - platform: copy
+    source_id: water_tank_level_distance_raw
+    name: "Water Tank Level"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    icon: "mdi:water"
+    filters:
+      - lambda: |-
+          // Disconnected sensor reads around 0.1V; valid empty is 0.20V.
+          if (x < 0.15) return NAN;
+          return clamp((x - 0.20) * 100.0 / (0.42 - 0.20), 0.0, 100.0);
+      - median:
+          window_size: 12
+          send_every: 6
+
+  - platform: hx711
+    id: chicken_feed_level_raw
+    name: "Chicken Feed Level Raw"
+    disabled_by_default: true
+    dout_pin: 34
+    clk_pin: 18
+    update_interval: 20s
+    icon: "mdi:scale"
+
+  - platform: copy
+    source_id: chicken_feed_level_raw
+    name: "Chicken Feed Level"
+    unit_of_measurement: "%"
+    icon: "mdi:barley"
+    filters:
+      - calibrate_linear:
+        - 225550 -> 0
+        - 295740 -> 100
+      - median:
+          window_size: 5
+          send_every: 3
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: 25
+      mode: INPUT_PULLUP
+      inverted: true
+    id: open_button
+    internal: True
+    on_press:
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return id(chicken_door).current_operation == CoverOperation::COVER_OPERATION_IDLE;
+            then:
+              - logger.log: "open_button pushed, opening"
+              - cover.open: chicken_door
+            else:
+              - logger.log: "open_button pushed, stopping"
+              - cover.stop: chicken_door
+
+  - platform: gpio
+    pin:
+      number: 26
+      mode: INPUT_PULLUP
+      inverted: true
+    id: close_button
+    internal: True
+    on_press:
+      then:
+        - if:
+            condition:
+              lambda: |-
+                return id(chicken_door).current_operation == CoverOperation::COVER_OPERATION_IDLE;
+            then:
+              - logger.log: "close_button pushed, closing"
+              - cover.close: chicken_door
+            else:
+              - logger.log: "close_button pushed, stopping"
+              - cover.stop: chicken_door
+
+  - platform: gpio
+    pin:
+      number: 27
+      mode: INPUT_PULLUP
+    id: door_open_sensor
+    name: "Chicken Door Open Sensor"
+    disabled_by_default: true
+    filters:
+      - delayed_on: 0.2s
+    on_press:
+      then:
+        - logger.log: "door_open_sensor triggered"
+
+  - platform: gpio
+    pin:
+      number: 14
+      mode: INPUT_PULLUP
+    id: door_closed_sensor
+    name: "Chicken Door Closed Sensor"
+    disabled_by_default: true
+    filters:
+      - delayed_on: 0.25s
+    on_press:
+      then:
+        - logger.log: "door_closed_sensor triggered"
+
+switch:
+  - platform: gpio
+    pin: 32
+    id: motordriver1  # opens/lifts the door
+    name: "Motor Driver Up"
+    disabled_by_default: true
+    interlock: &motordriver_interlock_group [motordriver1, motordriver2]
+    restore_mode: always off
+
+  - platform: gpio
+    pin: 33
+    id: motordriver2  # closes/lowers the door
+    name: "Motor Driver Down"
+    disabled_by_default: true
+    interlock: *motordriver_interlock_group
+    restore_mode: always off
+
+cover:
+  - platform: endstop
+    name: "Chicken Door"
+    id: chicken_door
+    open_action:
+      - logger.log: "Chicken Door Open Requested"
+      - switch.turn_off: motordriver2
+      - switch.turn_on: motordriver1
+    open_duration: 7.9s
+    open_endstop: door_open_sensor
+    close_action:
+      - logger.log: "Chicken Door Close Requested"
+      - switch.turn_off: motordriver1
+      - switch.turn_on: motordriver2
+    close_duration: 6.5s
+    close_endstop: door_closed_sensor
+    stop_action:
+      - switch.turn_off: motordriver1
+      - switch.turn_off: motordriver2
+    max_duration: 12s
