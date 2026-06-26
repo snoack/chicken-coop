@@ -11,9 +11,10 @@ Initially based on [Kip Haynes' automatic chicken coop door](https://kiphaynes.c
 ## Contents
 
 - [`esphome.yaml`](./esphome.yaml) — ESPHome firmware configuration
-- [`chicken-coop.kicad_sch`](./chicken-coop.kicad_sch) — KiCad schematic
+- [`chicken-coop.kicad_sch`](./chicken-coop.kicad_sch) — KiCad schematic (rendered version below)
 - [`models/`](./models) — OpenSCAD source and rendered 3D models for printed parts
 - [`PARTS_LIST.md`](./PARTS_LIST.md) — shopping list of parts used
+- [`slides.pdf`](./slides.pdf) — slides from the talk given at Toorcamp 2026
 
 ## Schematic
 
@@ -21,4 +22,6 @@ Initially based on [Kip Haynes' automatic chicken coop door](https://kiphaynes.c
 
 ## License
 
-[GPL-3.0](./LICENSE)
+Code, schematics, and 3D models (including those embedded in the slides) are licensed under [GPL-3.0](./LICENSE).
+
+Photos and the slide deck itself (excluding the embedded schematics and code snippets) are licensed under [CC-BY-NC-SA-4.0](./LICENSE-CC-BY-NC-SA).
