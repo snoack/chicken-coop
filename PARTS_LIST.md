@@ -7,8 +7,7 @@
 * [L298N](https://www.amazon.com/dp/B099K8DWVV)
 * [DC motor](https://www.amazon.com/dp/B07K9KPDNV)
 * [Motor mounting bracket](https://www.amazon.com/dp/B00TK0X03U)
-* [Pulley](https://www.amazon.com/dp/B07C4YJK42)
-  * TODO: add model for 3D printed alternative
+* [Pulley](https://www.amazon.com/dp/B07C4YJK42) (or 3D print [spool.3mf](./models/spool.3mf))
 * [headers to seat ESP32](https://www.amazon.com/dp/B09MYKVY3F)
 * [HX 711](https://www.amazon.com/dp/B07MTYT95R)
 * [Buck conerter](https://www.amazon.com/dp/B07KFVWYNW) (Any that can do 12V -> 5V will work)
