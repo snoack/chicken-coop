@@ -3,7 +3,7 @@
 DIY electronics for an automated chicken coop, built around an ESP32 + [ESPHome](https://esphome.io/) + [Home Assistant](https://www.home-assistant.io/):
 
 - Automated door (open/close on a schedule, plus manual push-button control)
-- Feed fill level sensing (load cell)
+- Feed fill level sensing (capacitive sensors)
 - Water fill level and temperature sensing
 
 Initially based on [Kip Haynes' automatic chicken coop door](https://kiphaynes.com/?p=566).

@@ -17,7 +17,7 @@ api:
 
 ota:
   - platform: esphome
-    password: "REPLACE_WITH_OTA_PASSWORD"
+    encryption:
 
 wifi:
   ssid: !secret wifi_ssid
@@ -45,6 +45,7 @@ sensor:
     id: water_tank_level_distance_raw
     name: "Water Tank Level Raw"
     disabled_by_default: true
+    samples: 16
     unit_of_measurement: "V"
     icon: "mdi:sine-wave"
     update_interval: 10s
@@ -64,27 +65,43 @@ sensor:
           window_size: 12
           send_every: 6
 
-  - platform: hx711
+  # Feed level: three capacitive sensors (low/mid/top) on a resistor ladder,
+  # read as one voltage on GPIO34. See the schematic for the harness.
+  - platform: adc
+    pin: 34
     id: chicken_feed_level_raw
     name: "Chicken Feed Level Raw"
     disabled_by_default: true
-    dout_pin: 34
-    clk_pin: 18
-    update_interval: 20s
-    icon: "mdi:scale"
+    attenuation: 12db
+    samples: 16  # average out single-conversion noise (~±0.1 V)
+    unit_of_measurement: "V"
+    accuracy_decimals: 3
+    icon: "mdi:sine-wave"
+    update_interval: 10s
 
   - platform: copy
     source_id: chicken_feed_level_raw
     name: "Chicken Feed Level"
     unit_of_measurement: "%"
+    accuracy_decimals: 0
     icon: "mdi:barley"
     filters:
-      - calibrate_linear:
-        - 225550 -> 0
-        - 295740 -> 100
-      - median:
-          window_size: 5
-          send_every: 3
+      - lambda: |-
+          // The lowest clear sensor sets the level; a covered sensor above it
+          // (feed stuck to the face) is ignored. Readings outside the ladder's
+          // range mean a broken wire. Thresholds are midpoints between the
+          // expected voltages; re-centre them on logged readings.
+          if (x < 0.20 || x > 2.40) return NAN;
+          if (x > 1.26) return 0.0;    // low clear
+          if (x > 0.75) return 33.0;   // low covered, mid clear
+          if (x > 0.52) return 67.0;   // low and mid covered, top clear
+          return 100.0;                // all covered
+      # Ignore feed flickering at a sensor face or pecking chickens. Unlike
+      # median, quantile never averages two levels into one that doesn't exist.
+      - quantile:
+          window_size: 6
+          send_every: 6
+          quantile: 0.5
 
 binary_sensor:
   - platform: gpio

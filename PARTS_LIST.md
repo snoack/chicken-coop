@@ -9,7 +9,6 @@
 * [Motor mounting bracket](https://www.amazon.com/dp/B00TK0X03U)
 * [Pulley](https://www.amazon.com/dp/B07C4YJK42) (or 3D print [spool.3mf](./models/spool.3mf))
 * [headers to seat ESP32](https://www.amazon.com/dp/B09MYKVY3F)
-* [HX 711](https://www.amazon.com/dp/B07MTYT95R)
 * [Buck conerter](https://www.amazon.com/dp/B07KFVWYNW) (Any that can do 12V -> 5V will work)
 * [Junction box](https://www.amazon.com/dp/B08MYVR79C)
 * [DC barrel jack](https://www.amazon.com/dp/B0BW8N7XZ7)
@@ -18,9 +17,11 @@
 * [Waterproof 4pin connectors](https://www.amazon.com/dp/B0B61VKRKR)
 * [Push buttons](https://www.amazon.com/dp/B07VFRQWZC) (Any 2-wire push button will work. ESPHome config asusmes NO, if using NC switch remove `inverted: true`.)
 * [Screw terminals](https://www.amazon.com/dp/B0D29QD1WB)
-* [Shipping scale](https://www.amazon.com/dp/B0DN5GMXKY) (other models might work but only if they expose standard load cell wiring, i.e. E-/A+/A-/A+)
+* 3× LJC18A3-B-Z/BX capacitive proximity sensor (M18, NPN NO, 6-36 V) (TODO: add shopping link) — feed level low/mid/top, mounted through the hopper wall
+* 3× 2N7000 N-channel MOSFET (TO-92) — one per feed sensor; pick parts with a gate threshold of 2.3 V or less
+* Resistors for the feed sensor harness, 1% metal film: 3× 1 kOhm, 10 kOhm, 22 kOhm, 47 kOhm, 27 kOhm, plus optionally 3× 24.9 kOhm gate resistors
+* 10 kOhm resistor (pull-down on GPIO34, on the PCB)
 * TL-136 water level transmitter (TODO: add shopping link) — 4-20mA submersible level transmitter; pairs with a 47 Ohm shunt resistor read via ADC
-* ~~[A02YYUW ultrasonic sensor (UART version)](https://www.amazon.com/dp/B082D96911)~~ (deprecated; superseded by the TL-136)
 * [Thermostat wire](https://www.amazon.com/dp/B0BR66GBRK) (length depending on your chicken coop setup, there will be 2-wire, 3-wire and 4-wire runs, get all 3 variants or run all 4-wire cable and have unused wires)
 * [Adhesive-lined shrink tubing](https://www.amazon.com/dp/B0CT8GTQB2)
 * [Dupont connectors](https://www.amazon.com/dp/B07BDJ63CP) + [Crimper](https://www.amazon.com/dp/B08BZ8TQTX) (only needed for the control pins on th L298N. Alternatively, you could unsolder the header and solder wire directly to the board.)
