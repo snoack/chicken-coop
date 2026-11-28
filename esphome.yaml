@@ -36,6 +36,7 @@ one_wire:
 
 sensor:
   - platform: dallas_temp
+    id: water_tank_temperature
     name: "Water Tank Temperature"
     update_interval: 60s
     icon: "mdi:thermometer-water"
@@ -60,6 +61,11 @@ sensor:
       - lambda: |-
           // Disconnected sensor reads around 0.1V; valid empty is 0.20V.
           if (x < 0.15) return NAN;
+          // The transmitter reads ~2.0 mV high per °C of water temperature
+          // (fitted on logged data). Correct to 10°C; skip it if the
+          // temperature sensor has no reading.
+          float t = id(water_tank_temperature).state;
+          if (!std::isnan(t)) x -= 0.0020 * (t - 10.0);
           return clamp((x - 0.20) * 100.0 / (0.42 - 0.20), 0.0, 100.0);
       - median:
           window_size: 12
