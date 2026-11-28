@@ -96,11 +96,11 @@ sensor:
           // The lowest clear sensor sets the level; a covered sensor above it
           // (feed stuck to the face) is ignored. Readings outside the ladder's
           // range mean a broken wire. Thresholds are midpoints between the
-          // expected voltages; re-centre them on logged readings.
+          // voltages measured on the installed harness.
           if (x < 0.20 || x > 2.40) return NAN;
-          if (x > 1.26) return 0.0;    // low clear
-          if (x > 0.75) return 33.0;   // low covered, mid clear
-          if (x > 0.52) return 67.0;   // low and mid covered, top clear
+          if (x > 1.29) return 0.0;    // low clear
+          if (x > 0.78) return 33.0;   // low covered, mid clear
+          if (x > 0.54) return 67.0;   // low and mid covered, top clear
           return 100.0;                // all covered
       # Ignore feed flickering at a sensor face or pecking chickens. Unlike
       # median, quantile never averages two levels into one that doesn't exist.
